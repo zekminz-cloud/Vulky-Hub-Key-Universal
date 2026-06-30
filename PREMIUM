@@ -1,0 +1,715 @@
+-- [[ VULKY HUB - MADE BY HAN (WITH SECURE KEY SYSTEM) ]] --
+
+local InputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+local LocalPlayer = Players.LocalPlayer
+
+-- Key Utama
+local CORRECT_KEY = "mamasganteng"
+
+-- Variables untuk Menyimpan Lokasi
+local SavedLocation1 = nil
+local SavedLocation2 = nil
+
+-- Create ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "VulkyHub_Gui"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+pcall(function() ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui") end)
+
+-- Rainbow Effect Manager
+local RainbowObjects = {}
+local function RegisterRainbow(object, property)
+    for i, data in ipairs(RainbowObjects) do
+        if data.Obj == object and data.Prop == property then
+            return
+        end
+    end
+    table.insert(RainbowObjects, {Obj = object, Prop = property})
+end
+
+local function UnregisterRainbow(object, property)
+    for i, data in ipairs(RainbowObjects) do
+        if data.Obj == object and data.Prop == property then
+            table.remove(RainbowObjects, i)
+            break
+        end
+    end
+end
+
+task.spawn(function()
+    while true do
+        for hue = 0, 1, 0.005 do
+            local color = Color3.fromHSV(hue, 1, 1)
+            for _, data in ipairs(RainbowObjects) do
+                pcall(function()
+                    data.Obj[data.Prop] = color
+                end)
+            end
+            task.wait(0.03)
+        end
+    end
+end)
+
+-- Function to make elements draggable
+local function makeDraggable(gui)
+    local dragging, dragInput, dragStart, startPos
+    gui.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = gui.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then dragging = false end
+            end)
+        end
+    end)
+    gui.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then dragInput = input end
+    end)
+    InputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            gui.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+end
+
+-- ==========================================
+-- [[ 1. SCRIPT UTAMA ]] --
+-- ==========================================
+
+-- Ikon Mahkota Bulat
+local ToggleIconButton = Instance.new("TextButton")
+ToggleIconButton.Name = "CrownToggleButton"
+ToggleIconButton.Size = UDim2.new(0, 30, 0, 30)
+ToggleIconButton.Position = UDim2.new(0.1, 0, 0.2, 0)
+ToggleIconButton.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+ToggleIconButton.BackgroundTransparency = 1
+ToggleIconButton.Text = "👑"
+ToggleIconButton.TextSize = 18
+ToggleIconButton.Font = Enum.Font.SourceSans
+ToggleIconButton.Visible = false
+ToggleIconButton.Parent = ScreenGui
+makeDraggable(ToggleIconButton)
+
+-- GUI Utama
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 230, 0, 500)
+MainFrame.Position = UDim2.new(0.5, -115, 0.5, -250)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+MainFrame.BorderSizePixel = 0
+MainFrame.Visible = false
+MainFrame.Parent = ScreenGui
+makeDraggable(MainFrame)
+
+local UIStroke = Instance.new("UIStroke")
+UIStroke.Thickness = 2
+UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+UIStroke.Parent = MainFrame
+RegisterRainbow(UIStroke, "Color")
+
+local UICornerMain = Instance.new("UICorner")
+UICornerMain.CornerRadius = UDim.new(0, 8)
+UICornerMain.Parent = MainFrame
+
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(1, 0, 0, 40)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "Vulky Hub"
+TitleLabel.TextSize = 22
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.Parent = MainFrame
+RegisterRainbow(TitleLabel, "TextColor3")
+
+local NotifyLabel = Instance.new("TextLabel")
+NotifyLabel.Size = UDim2.new(1, -20, 0, 20)
+NotifyLabel.Position = UDim2.new(0, 10, 0, 40)
+NotifyLabel.BackgroundTransparency = 1
+NotifyLabel.Text = ""
+NotifyLabel.TextSize = 11
+NotifyLabel.Font = Enum.Font.GothamBold
+NotifyLabel.Parent = MainFrame
+RegisterRainbow(NotifyLabel, "TextColor3")
+
+local function ShowNotification(text)
+    NotifyLabel.Text = text
+    task.spawn(function()
+        task.wait(2.5)
+        if NotifyLabel.Text == text then
+            NotifyLabel.Text = ""
+        end
+    end)
+end
+
+local Container = Instance.new("ScrollingFrame")
+Container.Size = UDim2.new(1, -20, 1, -95)
+Container.Position = UDim2.new(0, 10, 0, 65)
+Container.BackgroundTransparency = 1
+Container.CanvasSize = UDim2.new(0, 0, 0, 850)
+Container.ScrollBarThickness = 3
+Container.Parent = MainFrame
+
+local UIListLayout = Instance.new("UIListLayout")
+UIListLayout.Padding = UDim.new(0, 8)
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+UIListLayout.Parent = Container
+
+-- ==========================================
+-- [[ 2. GUI KEY SYSTEM ]] --
+-- ==========================================
+
+local KeyFrame = Instance.new("Frame")
+KeyFrame.Name = "KeyFrame"
+KeyFrame.Size = UDim2.new(0, 300, 0, 180)
+KeyFrame.Position = UDim2.new(0.5, -150, 0.5, -90)
+KeyFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+KeyFrame.BorderSizePixel = 0
+KeyFrame.Visible = true
+KeyFrame.Parent = ScreenGui
+makeDraggable(KeyFrame)
+
+local KeyStroke = Instance.new("UIStroke")
+KeyStroke.Thickness = 2
+KeyStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+KeyStroke.Parent = KeyFrame
+RegisterRainbow(KeyStroke, "Color")
+
+local KeyCorner = Instance.new("UICorner")
+KeyCorner.CornerRadius = UDim.new(0, 8)
+KeyCorner.Parent = KeyFrame
+
+local KeyTitle = Instance.new("TextLabel")
+KeyTitle.Size = UDim2.new(1, 0, 0, 45)
+KeyTitle.BackgroundTransparency = 1
+KeyTitle.Text = "VULKY HUB - ENTER KEY"
+KeyTitle.TextSize = 16
+KeyTitle.Font = Enum.Font.GothamBold
+KeyTitle.Parent = KeyFrame
+RegisterRainbow(KeyTitle, "TextColor3")
+
+local KeyInput = Instance.new("TextBox")
+KeyInput.Size = UDim2.new(0, 240, 0, 35)
+KeyInput.Position = UDim2.new(0.5, -120, 0, 60)
+KeyInput.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+KeyInput.Text = ""
+KeyInput.PlaceholderText = "Masukkan Key Di Sini..."
+KeyInput.TextSize = 14
+KeyInput.Font = Enum.Font.Gotham
+KeyInput.Parent = KeyFrame
+RegisterRainbow(KeyInput, "TextColor3")
+RegisterRainbow(KeyInput, "PlaceholderColor3")
+
+local InputStroke = Instance.new("UIStroke")
+InputStroke.Thickness = 1
+InputStroke.Parent = KeyInput
+RegisterRainbow(InputStroke, "Color")
+
+local InputCorner = Instance.new("UICorner")
+InputCorner.CornerRadius = UDim.new(0, 6)
+InputCorner.Parent = KeyInput
+
+local CheckButton = Instance.new("TextButton")
+CheckButton.Size = UDim2.new(0, 130, 0, 35)
+CheckButton.Position = UDim2.new(0.5, -65, 0, 115)
+CheckButton.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+CheckButton.Text = "SUBMIT KEY"
+CheckButton.TextSize = 13
+CheckButton.Font = Enum.Font.GothamBold
+CheckButton.Parent = KeyFrame
+RegisterRainbow(CheckButton, "TextColor3")
+
+local BtnStrokeKey = Instance.new("UIStroke")
+BtnStrokeKey.Thickness = 1
+BtnStrokeKey.Parent = CheckButton
+RegisterRainbow(BtnStrokeKey, "Color")
+
+local BtnCornerKey = Instance.new("UICorner")
+BtnCornerKey.CornerRadius = UDim.new(0, 6)
+BtnCornerKey.Parent = CheckButton
+
+CheckButton.MouseButton1Click:Connect(function()
+    if KeyInput.Text == CORRECT_KEY then
+        UnregisterRainbow(CheckButton, "TextColor3")
+        UnregisterRainbow(BtnStrokeKey, "Color")
+        CheckButton.Text = "ACCESS GRANTED!"
+        CheckButton.TextColor3 = Color3.fromRGB(0, 255, 0)
+        BtnStrokeKey.Color = Color3.fromRGB(0, 255, 0)
+        task.wait(1)
+        KeyFrame:Destroy()
+        ToggleIconButton.Visible = true
+        MainFrame.Visible = true
+    else
+        UnregisterRainbow(CheckButton, "TextColor3")
+        UnregisterRainbow(BtnStrokeKey, "Color")
+        CheckButton.Text = "WRONG KEY!"
+        CheckButton.TextColor3 = Color3.fromRGB(255, 0, 0)
+        BtnStrokeKey.Color = Color3.fromRGB(255, 0, 0)
+        task.wait(1.5)
+        CheckButton.Text = "SUBMIT KEY"
+        RegisterRainbow(CheckButton, "TextColor3")
+        RegisterRainbow(BtnStrokeKey, "Color")
+    end
+end)
+
+-- ==========================================
+-- [[ 3. LOGIKA MAKER TEMPLATE TOMBOL ]] --
+-- ==========================================
+
+local States = {
+    SpeedToggle = false,
+    JumpToggle = false,
+    SpeedValue = 16,
+    JumpValue = 50,
+    InfJump = false,
+    Noclip = false,
+    Fullbright = false,
+    RemoveFog = false,
+    EspPlayer = false,
+    EspName = false
+}
+
+local function createFeatureButton(name, layoutOrder, callback)
+    local Button = Instance.new("TextButton")
+    Button.Size = UDim2.new(1, -10, 0, 38)
+    Button.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    Button.Text = name .. " : OFF"
+    Button.TextSize = 12
+    Button.Font = Enum.Font.GothamBold
+    Button.LayoutOrder = layoutOrder
+    Button.Parent = Container
+
+    local BtnStroke = Instance.new("UIStroke")
+    BtnStroke.Thickness = 1
+    BtnStroke.Parent = Button
+    RegisterRainbow(BtnStroke, "Color")
+
+    local BtnCorner = Instance.new("UICorner")
+    BtnCorner.CornerRadius = UDim.new(0, 6)
+    BtnCorner.Parent = Button
+
+    RegisterRainbow(Button, "TextColor3")
+
+    local enabled = false
+    Button.MouseButton1Click:Connect(function()
+        enabled = not enabled
+        if enabled then
+            Button.Text = name .. " : ON"
+            UnregisterRainbow(Button, "TextColor3")
+            Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+            RegisterRainbow(Button, "BackgroundColor3")
+        else
+            Button.Text = name .. " : OFF"
+            UnregisterRainbow(Button, "BackgroundColor3")
+            Button.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+            RegisterRainbow(Button, "TextColor3")
+        end
+        task.spawn(callback, enabled)
+    end)
+end
+
+local function createInstantButton(name, layoutOrder, callback)
+    local Button = Instance.new("TextButton")
+    Button.Size = UDim2.new(1, -10, 0, 35)
+    Button.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    Button.Text = name
+    Button.TextSize = 11
+    Button.Font = Enum.Font.GothamBold
+    Button.LayoutOrder = layoutOrder
+    Button.Parent = Container
+
+    local BtnStroke = Instance.new("UIStroke")
+    BtnStroke.Thickness = 1
+    BtnStroke.Parent = Button
+    RegisterRainbow(BtnStroke, "Color")
+
+    local BtnCorner = Instance.new("UICorner")
+    BtnCorner.CornerRadius = UDim.new(0, 6)
+    BtnCorner.Parent = Button
+    
+    RegisterRainbow(Button, "TextColor3")
+
+    local isFlashing = false
+    Button.MouseButton1Click:Connect(function()
+        if isFlashing then return end
+        isFlashing = true
+        
+        task.spawn(callback)
+        
+        UnregisterRainbow(Button, "TextColor3")
+        Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+        RegisterRainbow(Button, "BackgroundColor3")
+        
+        task.wait(0.4)
+        
+        UnregisterRainbow(Button, "BackgroundColor3")
+        Button.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+        RegisterRainbow(Button, "TextColor3")
+        
+        isFlashing = false
+    end)
+end
+
+local function createCounterFeature(titleText, toggleStateKey, layoutOrder, startValue, callback)
+    local Frame = Instance.new("Frame")
+    Frame.Size = UDim2.new(1, -10, 0, 45)
+    Frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    Frame.LayoutOrder = layoutOrder
+    Frame.Parent = Container
+
+    local FrameStroke = Instance.new("UIStroke")
+    FrameStroke.Thickness = 1
+    FrameStroke.Parent = Frame
+    RegisterRainbow(FrameStroke, "Color")
+
+    local FrameCorner = Instance.new("UICorner")
+    FrameCorner.CornerRadius = UDim.new(0, 6)
+    FrameCorner.Parent = Frame
+
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(0, 80, 0, 22)
+    Label.Position = UDim2.new(0, 10, 0, 3)
+    Label.BackgroundTransparency = 1
+    Label.Text = titleText
+    Label.TextSize = 13
+    Label.Font = Enum.Font.GothamBold
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.Parent = Frame
+    RegisterRainbow(Label, "TextColor3")
+
+    local StatusBtn = Instance.new("TextButton")
+    StatusBtn.Size = UDim2.new(0, 80, 0, 15)
+    StatusBtn.Position = UDim2.new(0, 10, 0, 22)
+    StatusBtn.BackgroundTransparency = 1
+    StatusBtn.Text = "Status: Off"
+    StatusBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+    StatusBtn.TextSize = 11
+    StatusBtn.Font = Enum.Font.GothamBold
+    StatusBtn.TextXAlignment = Enum.TextXAlignment.Left
+    StatusBtn.Parent = Frame
+
+    local MinusBtn = Instance.new("TextButton")
+    MinusBtn.Size = UDim2.new(0, 25, 0, 25)
+    MinusBtn.Position = UDim2.new(1, -115, 0.5, -12)
+    MinusBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    MinusBtn.Text = "-"
+    MinusBtn.TextSize = 16
+    MinusBtn.Font = Enum.Font.GothamBold
+    MinusBtn.Parent = Frame
+    Instance.new("UICorner", MinusBtn).CornerRadius = UDim.new(0, 4)
+    RegisterRainbow(MinusBtn, "TextColor3")
+
+    local ValueInput = Instance.new("TextBox")
+    ValueInput.Size = UDim2.new(0, 50, 0, 25)
+    ValueInput.Position = UDim2.new(1, -85, 0.5, -12)
+    ValueInput.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+    ValueInput.Text = tostring(startValue)
+    ValueInput.TextSize = 12
+    ValueInput.Font = Enum.Font.GothamBold
+    ValueInput.ClipsDescendants = true
+    ValueInput.Parent = Frame
+    Instance.new("UICorner", ValueInput).CornerRadius = UDim.new(0, 4)
+    RegisterRainbow(ValueInput, "TextColor3")
+
+    local PlusBtn = Instance.new("TextButton")
+    PlusBtn.Size = UDim2.new(0, 25, 0, 25)
+    PlusBtn.Position = UDim2.new(1, -30, 0.5, -12)
+    PlusBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    PlusBtn.Text = "+"
+    PlusBtn.TextSize = 16
+    PlusBtn.Font = Enum.Font.GothamBold
+    PlusBtn.Parent = Frame
+    Instance.new("UICorner", PlusBtn).CornerRadius = UDim.new(0, 4)
+    RegisterRainbow(PlusBtn, "TextColor3")
+
+    local function updateValue(newVal)
+        ValueInput.Text = tostring(newVal)
+        task.spawn(callback, newVal, States[toggleStateKey])
+    end
+
+    StatusBtn.MouseButton1Click:Connect(function()
+        States[toggleStateKey] = not States[toggleStateKey]
+        Frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+        
+        if States[toggleStateKey] then
+            StatusBtn.Text = "Status: On"
+            StatusBtn.TextColor3 = Color3.fromRGB(0, 255, 0)
+        else
+            StatusBtn.Text = "Status: Off"
+            StatusBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        end
+        
+        local current = tonumber(ValueInput.Text) or startValue
+        task.spawn(callback, current, States[toggleStateKey])
+    end)
+
+    MinusBtn.MouseButton1Click:Connect(function()
+        local current = tonumber(ValueInput.Text) or startValue
+        updateValue(current - 5)
+    end)
+
+    PlusBtn.MouseButton1Click:Connect(function()
+        local current = tonumber(ValueInput.Text) or startValue
+        updateValue(current + 5)
+    end)
+
+    ValueInput.FocusLost:Connect(function()
+        local current = tonumber(ValueInput.Text)
+        if current then
+            updateValue(current)
+        else
+            ValueInput.Text = tostring(startValue)
+        end
+    end)
+end
+
+-- ==========================================
+-- [[ 4. AKTIVASI & LOGIKA FITUR (URUTAN BARU) ]] --
+-- ==========================================
+
+-- 1. SPEED
+createCounterFeature("SPEED", "SpeedToggle", 1, States.SpeedValue, function(val, isEnabled)
+    States.SpeedValue = val
+    if not isEnabled and LocalPlayer.Character then
+        local h = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if h then h.WalkSpeed = 16 end
+    end
+end)
+
+-- 2. JUMPH
+createCounterFeature("JUMPH", "JumpToggle", 2, States.JumpValue, function(val, isEnabled)
+    States.JumpValue = val
+    if not isEnabled and LocalPlayer.Character then
+        local h = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if h then h.JumpPower = 50 end
+    end
+end)
+
+-- Loop untuk Speed & Jumph
+task.spawn(function()
+    while task.wait(0.1) do
+        if LocalPlayer.Character then
+            local h = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+            if h then
+                if States.SpeedToggle then h.WalkSpeed = States.SpeedValue end
+                if States.JumpToggle then h.UseJumpPower = true; h.JumpPower = States.JumpValue end
+            end
+        end
+    end
+end)
+
+-- 3. INF JUMPH
+createFeatureButton("INF JUMPH", 3, function(e) States.InfJump = e end)
+InputService.JumpRequest:Connect(function()
+    if States.InfJump and LocalPlayer.Character then
+        local h = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if h then h:ChangeState(Enum.HumanoidStateType.Jumping) end
+    end
+end)
+
+-- 4. NOCLIP
+createFeatureButton("NOCLIP", 4, function(e) States.Noclip = e end)
+RunService.Stepped:Connect(function()
+    if States.Noclip and LocalPlayer.Character then
+        for _, p in ipairs(LocalPlayer.Character:GetDescendants()) do
+            if p:IsA("BasePart") then p.CanCollide = false end
+        end
+    end
+end)
+
+-- 5. FULLBRIGHT
+createFeatureButton("FULLBRIGHT", 5, function(e)
+    States.Fullbright = e
+    if e then
+        Lighting.Ambient = Color3.fromRGB(255, 255, 255)
+        Lighting.ClockTime = 14
+    else
+        Lighting.Ambient = Color3.fromRGB(127, 127, 127)
+    end
+end)
+
+-- 6. REMOVE FOG
+createFeatureButton("REMOVE FOG", 6, function(e)
+    States.RemoveFog = e
+    Lighting.FogStart = e and 999999 or 0
+    Lighting.FogEnd = e and 999999 or 100000
+end)
+
+-- ==========================================
+-- [[ 5. ESP PLAYER & ESP NAME (FIX & URUTAN 7 & 8) ]] --
+-- ==========================================
+
+local EspHighlights = {}
+local EspNameGuis = {}
+
+local function clearEspHighlights()
+    for _, h in ipairs(EspHighlights) do
+        pcall(function() h:Destroy() end)
+    end
+    EspHighlights = {}
+end
+
+local function clearEspNames()
+    for _, g in ipairs(EspNameGuis) do
+        pcall(function() g:Destroy() end)
+    end
+    EspNameGuis = {}
+end
+
+local function addHighlightToPlayer(player)
+    if not States.EspPlayer then return end
+    if not player or not player.Character then return end
+    local char = player.Character
+    if not char:FindFirstChild("HumanoidRootPart") then return end
+    
+    local highlight = Instance.new("Highlight")
+    highlight.FillColor = Color3.fromRGB(255,0,0)
+    highlight.OutlineColor = Color3.fromRGB(255,255,255)
+    highlight.Adornee = char
+    highlight.Parent = char
+    RegisterRainbow(highlight, "FillColor")
+    table.insert(EspHighlights, highlight)
+end
+
+local function addNameToPlayer(player)
+    if not States.EspName then return end
+    if not player or not player.Character then return end
+    local char = player.Character
+    local head = char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart")
+    if not head then return end
+    
+    local billboard = Instance.new("BillboardGui")
+    billboard.Adornee = head
+    billboard.Size = UDim2.new(0, 200, 0, 30)
+    billboard.AlwaysOnTop = true
+    billboard.Parent = char
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1,0,1,0)
+    label.BackgroundTransparency = 1
+    label.Text = player.Name
+    label.TextSize = 16
+    label.Font = Enum.Font.GothamBold
+    label.TextScaled = true
+    label.Parent = billboard
+    RegisterRainbow(label, "TextColor3")
+    table.insert(EspNameGuis, billboard)
+end
+
+local function refreshEspHighlights()
+    clearEspHighlights()
+    if States.EspPlayer then
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer then
+                addHighlightToPlayer(p)
+            end
+        end
+    end
+end
+
+local function refreshEspNames()
+    clearEspNames()
+    if States.EspName then
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer then
+                addNameToPlayer(p)
+            end
+        end
+    end
+end
+
+local function onPlayerAdded(player)
+    player.CharacterAdded:Connect(function()
+        task.wait(0.2)
+        if player ~= LocalPlayer then
+            if States.EspPlayer then addHighlightToPlayer(player) end
+            if States.EspName then addNameToPlayer(player) end
+        end
+    end)
+end
+
+for _, p in ipairs(Players:GetPlayers()) do
+    onPlayerAdded(p)
+end
+Players.PlayerAdded:Connect(onPlayerAdded)
+
+-- 7. ESP PLAYER
+createFeatureButton("ESP PLAYER", 7, function(e)
+    States.EspPlayer = e
+    refreshEspHighlights()
+end)
+
+-- 8. ESP NAMA
+createFeatureButton("ESP NAMA", 8, function(e)
+    States.EspName = e
+    refreshEspNames()
+end)
+
+-- ==========================================
+-- [[ 6. SAVE / TP (URUTAN 9-12) ]] --
+-- ==========================================
+
+-- 9. SAVE LOCATION 1
+createInstantButton("SAVE LOCATION 1", 9, function()
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        SavedLocation1 = LocalPlayer.Character.HumanoidRootPart.CFrame
+        ShowNotification("Success Save 1")
+    else ShowNotification("Failed Save 1") end
+end)
+
+-- 10. TP 1
+createInstantButton("TP 1", 10, function()
+    if SavedLocation1 then
+        LocalPlayer.Character.HumanoidRootPart.CFrame = SavedLocation1
+        ShowNotification("Success Tp 1")
+    else ShowNotification("Failed Tp 1") end
+end)
+
+-- 11. SAVE LOCATION 2
+createInstantButton("SAVE LOCATION 2", 11, function()
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        SavedLocation2 = LocalPlayer.Character.HumanoidRootPart.CFrame
+        ShowNotification("Success Save 2")
+    else ShowNotification("Failed Save 2") end
+end)
+
+-- 12. TP 2
+createInstantButton("TP 2", 12, function()
+    if SavedLocation2 then
+        LocalPlayer.Character.HumanoidRootPart.CFrame = SavedLocation2
+        ShowNotification("Success Tp 2")
+    else ShowNotification("Failed Tp 2") end
+end)
+
+-- ==========================================
+-- [[ 7. INSTAN: ANIMATION, SHADER, FLY (URUTAN 13-15) ]] --
+-- ==========================================
+
+-- 13. ANIMATION
+createInstantButton("ANIMATION", 13, function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/7yd7/Hub/refs/heads/Branch/GUIS/Emotes.lua"))()
+    ShowNotification("Animation Executed")
+end)
+
+-- 14. SHADER
+createInstantButton("SHADER", 14, function()
+    loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Simple-Shader-37434"))()
+    ShowNotification("Shader Executed")
+end)
+
+-- 15. FLY
+createInstantButton("FLY", 15, function()
+    loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Fly-gui-v3-30439"))()
+    ShowNotification("Fly Executed")
+end)
+
+-- ==========================================
+-- [[ 8. TOGGLE ICON ]] --
+-- ==========================================
+
+ToggleIconButton.MouseButton1Click:Connect(function() MainFrame.Visible = not MainFrame.Visible end)
